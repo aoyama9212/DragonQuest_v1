@@ -6,8 +6,7 @@
 // ReactNativeのライブラリ
 // ==================================
 
-import React, { useState, useRef } from 'react';
-import Sound from 'react-native-sound';
+import React, { useState } from 'react';
 
 import {
   StatusBar,
@@ -37,23 +36,16 @@ import {
 function App() {
 
   // Hello Worldを実行
-  helloWorld();
+  //helloWorld();
 
-  // ==================================
-  // BGMの設定
-  // ==================================
-
-  // iPhoneの消音モードでもBGMを再生する
-  Sound.setCategory('Playback');
-
-  const bgm = useRef<Sound | null>(null);
+  console.log(map);
 
   // ---------------------------------------
   // 各関数の実行タイミングを管理 / useEffect
   // ---------------------------------------
 
   // BGMの起動と終了を管理
-  useBgm(bgm);
+  const bgm = useBgm();
 
   // ==================================
   // 主人公の状態
@@ -62,9 +54,6 @@ function App() {
   // 主人公の位置を保存
   const [playerX, setPlayerX] = useState(4);
   const [playerY, setPlayerY] = useState(1);
-
-  // 主人公の向き
-  const [direction, setDirection] = useState('down');
 
   // 歩行アニメーション用
   const [walkingFrame, setWalkingFrame] = useState(0);
@@ -98,7 +87,6 @@ function App() {
       playerX,              // 主人公の現在のX座標
       playerY,              // 主人公の現在のY座標
       showEncounter,        // モンスターが出現しているか
-      setDirection,         // 主人公の向きを変更する関数
       setWalkingFrame,      // 歩行アニメーションを変更する関数
       setPlayerX,           // 主人公のX座標を更新する関数
       setPlayerY,           // 主人公のY座標を更新する関数
@@ -115,6 +103,7 @@ function App() {
   return (
     <SafeAreaView style={styles.container}>
 
+      {/* スマホ画面の一番上にあるステータスバーを非表示 */}
       <StatusBar hidden />
 
       {/* ゲーム画面 */}

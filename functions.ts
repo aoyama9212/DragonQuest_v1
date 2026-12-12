@@ -4,7 +4,7 @@
 // ==================================
 import Sound from 'react-native-sound';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 // ==================================
 // マップの基本設定
@@ -26,12 +26,12 @@ export const MAP_HEIGHT = 8;
 // 配列の外側が縦（Y座標）、内側が横（X座標）
 export const map = [
   [0, 1, 1, 0, 0, 0, 1, 0],
-  [0, 1, 1, 0, 1, 0, 1, 0],
-  [0, 1, 1, 0, 1, 0, 1, 0],
-  [0, 1, 1, 0, 1, 0, 1, 0],
-  [0, 1, 1, 0, 1, 0, 1, 0],
-  [0, 1, 0, 0, 1, 0, 1, 0],
-  [0, 1, 0, 1, 0, 0, 1, 0],
+  [0, 1, 1, 0, 0, 0, 1, 0],
+  [0, 1, 1, 0, 0, 0, 1, 0],
+  [0, 1, 1, 0, 1, 0, 0, 0],
+  [0, 1, 1, 0, 1, 0, 0, 0],
+  [0, 1, 0, 0, 1, 0, 0, 0],
+  [0, 1, 0, 1, 0, 0, 0, 0],
   [0, 0, 0, 1, 0, 0, 0, 0],
 ];
 
@@ -101,26 +101,29 @@ export const changeBgm = (bgm: any, fileName: string) => {
   console.log('filename:' + getBgmFileName(bgm));
 };
 
-/*-------------------------------------------------
- * BGMの起動と終了を管理
--------------------------------------------------*/
-export const useBgm = (bgm: any) => {
+// ==================================
+// BGM管理
+// ==================================
+export const useBgm = () => {
 
-  // アプリ起動時にBGMを再生
+  // BGMの初期設定
+  Sound.setCategory('Playback');
+
+  // BGMを保持するref
+  const bgm = useRef<Sound | null>(null);
+
+  // 初回マウント時に実行
   useEffect(() => {
 
-    // 最初はフィールドBGMを再生
     changeBgm(bgm, 'field.mp3');
 
-    // アプリ終了時にBGMを停止・解放
+    // アンマウント時の後片付け
     return () => {
-
       if (bgm.current) {
         bgm.current.stop();
         bgm.current.release();
         bgm.current = null;
       }
-
     };
 
   }, []);
@@ -135,7 +138,6 @@ export const movePlayer = (
   playerX: number,
   playerY: number,
   showEncounter: boolean,
-  setDirection: any,
   setWalkingFrame: any,
   setPlayerX: any,
   setPlayerY: any,
@@ -143,8 +145,13 @@ export const movePlayer = (
   bgm: any
 ) => {
 
-  // モンスター出現中は移動しない
+  /* モンスター出現中は移動しない
+    * if → もし
+    * showEncounter → 戦闘画面が表示中なら（state:true）
+    * return → 関数を終了する
+  */
   if (showEncounter) return;
+  /*------------------------------------------------*/
 
   // 現在の位置をもとに移動先を計算
   let nextX = playerX;
@@ -189,9 +196,6 @@ export const movePlayer = (
   if (targetRow[nextX] === 1) {
     return;
   }
-
-  // 向きを変更
-  setDirection(moveDirection);
 
   // 歩行アニメーションを切り替える
   setWalkingFrame((prev: number) => prev === 0 ? 1 : 0);
